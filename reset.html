@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>重設密碼｜走跳地圖</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="icon-192.png"><script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f9,#0f1f26);--cd:light-dark(#fff,#182d36);--tx:light-dark(#10303a,#eaf4f6);--mu:light-dark(#4a636c,#a9c1c9);--ln:light-dark(#c9dade,#36505a);--pk:#dd2353;--tl:#0b6a86}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--tx);font:18px/1.7 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;height:236px;background:linear-gradient(180deg,rgba(8,34,44,.25),rgba(8,34,44,.72)),url(img/hualien.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;padding-bottom:44px}
+.top img{width:68px;height:68px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.top b{font-size:22px;letter-spacing:.12em}
+main{width:min(440px,calc(100% - 32px));margin-top:-54px;background:var(--cd);border-radius:22px;padding:28px 24px 26px;box-shadow:0 12px 40px rgba(10,50,65,.16)}
+h1{font-size:26px;line-height:1.35;margin:0 0 6px}p{margin:0 0 14px;color:var(--mu)}.em{display:block;color:var(--tx);font-weight:700;overflow-wrap:anywhere}
+label{display:block;font-weight:700;margin:18px 0 6px}.pw{display:flex;border:2px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--bg)}.pw:focus-within{border-color:var(--tl)}
+input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:19px;min-height:56px;padding:0 16px}.pw button{border:0;background:none;color:var(--tl);font:inherit;font-weight:700;padding:0 16px;min-width:72px;cursor:pointer}@media(prefers-color-scheme:dark){.pw button{color:#7fd3ea}}
+.ok{list-style:none;margin:10px 0 0;padding:0;font-size:16px;color:var(--mu)}.ok li:before{content:"○ "}.ok li.y{color:light-dark(#06793a,#7fe0a5)}.ok li.y:before{content:"✓ "}
+.b1{display:grid;place-items:center;width:100%;min-height:58px;margin-top:22px;border:0;border-radius:16px;background:var(--pk);color:#fff;font:inherit;font-size:20px;font-weight:700;text-decoration:none;cursor:pointer}.b1:disabled{opacity:.5}.b1:focus-visible,.pw button:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+.er{color:light-dark(#a8123a,#ffb3c6);font-weight:700;min-height:1.7em;margin:14px 0 0}.dn{width:72px;height:72px;border-radius:50%;background:#06793a;color:#fff;font-size:40px;line-height:72px;text-align:center;margin:0 auto 14px}.c{text-align:center}
+footer{margin:22px 0 30px;font-size:15px;color:var(--mu);text-align:center;padding:0 20px}
+</style></head><body>
+<div class="top"><img src="icon-192.png" alt=""><b>走跳地圖</b></div><main id="m"><p class="c" style="margin:20px 0">正在確認連結…</p></main><footer>不是你要改密碼？關掉這一頁就好，原本的密碼不會變。</footer>
+<script>
+const Q=new URLSearchParams(location.search),code=Q.get('oobCode'),mode=Q.get('mode'),F=window.ZT?.fb||{},$=i=>document.getElementById(i),M=$('m'),base=(F.emu?'http://127.0.0.1:9099/':'https://')+'identitytoolkit.googleapis.com/v1/accounts:',
+esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+api=async(p,b)=>{const r=await fetch(base+p+'?key='+F.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error?.message||'NET').split(' ')[0]);return j},
+MSG={EXPIRED_OOB_CODE:'這個連結過期了',INVALID_OOB_CODE:'這個連結用過了，或是不完整',USER_DISABLED:'這個帳號停用了',WEAK_PASSWORD:'密碼太短，至少 8 個字',USER_NOT_FOUND:'找不到這個帳號'},
+bad=e=>{const k=e.message;M.innerHTML=`<h1>${MSG[k]||'網路連不上'}</h1><p>${MSG[k]?'回到走跳地圖，按「忘記密碼」再寄一次，用最新的那封信就可以。':'等一下再打開一次這個連結。'}</p><a class="b1" href="./">回走跳地圖</a>`},
+done=(t,s)=>{M.innerHTML=`<div class="dn" aria-hidden="true">✓</div><h1 class="c">${t}</h1><p class="c">${s}</p><a class="b1" href="./">回走跳地圖登入</a>`;document.querySelector('footer').textContent='走跳地圖'};
+(async()=>{history.replaceState(null,'',location.pathname);
+if(!code||!F.apiKey)return bad(new Error('INVALID_OOB_CODE'));
+try{
+if(mode==='verifyEmail'){await api('update',{oobCode:code});return done('Email 確認好了','謝謝你，現在可以繼續用了。')}
+const {email}=await api('resetPassword',{oobCode:code});if(mode&&mode!=='resetPassword')return bad(new Error('INVALID_OOB_CODE'));
+M.innerHTML=`<h1>設定新密碼</h1><p>帳號<span class="em">${esc(email)}</span></p><form id="f"><input type="email" autocomplete="username" value="${esc(email)}" hidden><label for="p">新密碼</label><div class="pw"><input id="p" type="password" autocomplete="new-password" minlength="8" required><button type="button" id="s" aria-pressed="false">顯示</button></div><ul class="ok"><li id="o1">至少 8 個字</li><li id="o2">有英文也有數字會更安全</li></ul><p class="er" id="e" role="alert"></p><button class="b1" id="b">儲存新密碼</button></form>`;
+const p=$('p');p.focus();$('s').onclick=()=>{const v=p.type==='password';p.type=v?'text':'password';$('s').textContent=v?'隱藏':'顯示';$('s').setAttribute('aria-pressed',v)};
+p.oninput=()=>{$('o1').className=p.value.length>7?'y':'';$('o2').className=/[a-z]/i.test(p.value)&&/\d/.test(p.value)?'y':'';$('e').textContent=''};
+$('f').onsubmit=async e=>{e.preventDefault();if(p.value.length<8)return $('e').textContent=MSG.WEAK_PASSWORD;$('b').disabled=true;$('b').textContent='儲存中…';try{await api('resetPassword',{oobCode:code,newPassword:p.value});done('密碼改好了','下次用新密碼登入。')}catch(x){if(/OOB/.test(x.message))return bad(x);$('e').textContent=MSG[x.message]||'網路連不上，再按一次';$('b').disabled=false;$('b').textContent='儲存新密碼'}};
+}catch(e){bad(e)}})();
+</script></body></html>
